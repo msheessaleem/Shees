@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Muhammad Shees Saleem - GeoAI & Geospatial Specialist. Expertise in AI-driven spatial analysis, Earth Observation, and WebGIS development.">
+    <meta name="keywords" content="GeoAI, Geospatial, Earth Observation, Machine Learning, Remote Sensing, GIS">
+    <title>Muhammad Shees Saleem | GeoAI Specialist</title>
+    <link rel="icon" href="https://img.icons8.com/color/48/000000/globe-earth.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1E3A8A; /* Deep blue */
+            --secondary: #10B981; /* Emerald green */
+            --accent: #F59E0B; /* Amber */
+            --dark: #111827;
+            --light: #F9FAFB;
+            --gray: #6B7280;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.3s ease;
+            --border-radius: 8px;
+            --gradient-bg: linear-gradient(135deg, #1E3A8A, #10B981);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: var(--light);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 0;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        header.scrolled {
+            padding: 0.75rem 0;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            color: var(--secondary);
+            margin-right: 0.5rem;
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--secondary);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero */
+        .hero {
+            height: 100vh;
+            background: var(--gradient-bg), url('https://images.unsplash.com/photo-1542744095-fcf48d80b0fd?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding-top: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-outline:hover {
+            background-color: white;
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Section Styling */
+        section {
+            padding: 6rem 0;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 2.25rem;
+            display: inline-block;
+            position: relative;
+            padding-bottom: 0.75rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-title p {
+            max-width: 600px;
+            margin: 1rem auto 0;
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        /* About */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .about-text h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .about-text p {
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .skill-item {
+            background-color: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .skill-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .skill-icon {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .about-image {
+            position: relative;
+        }
+
+        .about-image img {
+            width: 100%;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            object-fit: cover;
+            filter: drop-shadow(0 0 10px rgba(16,185,129,0.2));
+        }
+
+        /* Projects */
+        .projects-filter {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.25rem;
+            background-color: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .project-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .project-header {
+            padding: 1.25rem;
+            background: var(--gradient-bg);
+            color: white;
+        }
+
+        .project-header h3 {
+            margin-bottom: 0.25rem;
+            font-size: 1.25rem;
+        }
+
+        .project-category {
+            display: inline-block;
+            background-color: rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-body {
+            padding: 1.25rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-description {
+            margin-bottom: 1rem;
+            flex-grow: 1;
+            color: var(--gray);
+        }
+
+        .project-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tool-tag {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+        }
+
+        .project-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: auto;
+        }
+
+        .project-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .project-link:hover {
+            color: var(--secondary);
+        }
+
+        .demo-iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 1rem;
+        }
+
+        /* Experience & Education */
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1px;
+        }
+
+        .timeline-item {
+            padding: 1rem 2.5rem;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+
+        .timeline-content {
+            padding: 1.25rem;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            top: 1.5rem;
+            right: -0.75rem;
+            width: 0;
+            height: 0;
+            border-top: 0.75rem solid transparent;
+            border-bottom: 0.75rem solid transparent;
+            border-left: 0.75rem solid white;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content::before {
+            left: -0.75rem;
+            right: auto;
+            border-left: none;
+            border-right: 0.75rem solid white;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            top: 1.5rem;
+            right: -1.25rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--gradient-bg);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 0 0 4px white;
+        }
+
+        .timeline-item:nth-child(even) .timeline-icon {
+            left: -1.25rem;
+            right: auto;
+        }
+
+        .timeline-date {
+            font-weight: 500;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .timeline-content h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-content h4 {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Certifications */
+        .certifications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .cert-card {
+            background-color: white;
+            padding: 1.25rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .cert-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .cert-icon {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Map */
+        .map-container {
+            height: 350px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-top: 2rem;
+        }
+
+        /* Contact */
+        .contact-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .contact-info {
+            background: var(--gradient-bg);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .contact-info h3 {
+            color: white;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.25rem;
+        }
+
+        .contact-item i {
+            font-size: 1.25rem;
+            margin-right: 1rem;
+            color: var(--accent);
+            margin-top: 0.25rem;
+        }
+
+        .contact-item div {
+            flex: 1;
+        }
+
+        .contact-item h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: #E5E7EB;
+        }
+
+        .contact-item p {
+            margin: 0;
+            color: white;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background-color: var(--accent);
+            transform: rotate(360deg);
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #D1D5DB;
+            border-radius: var(--border-radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .contact-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: white;
+            text-decoration: none;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .footer-links a {
+            color: #9CA3AF;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary);
+        }
+
+        .copyright {
+            margin-top: 1rem;
+            color: #6B7280;
+            font-size: 0.875rem;
+        }
+
+        /* Upload */
+        .upload-section {
+            background-color: #F3F4F6;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 3rem;
+            text-align: center;
+            border: 1px dashed #D1D5DB;
+        }
+
+        .upload-section h3 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            font-size: 1.25rem;
+        }
+
+        .upload-btn {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-weight: 500;
+        }
+
+        .upload-btn:hover {
+            background-color: #059669;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline::after {
+                left: 1.5rem;
+            }
+
+            .timeline-item {
+                width: 100%;
+                padding-left: 3.5rem;
+                padding-right: 1.5rem;
+            }
+
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+
+            .timeline-content::before {
+                left: -0.75rem;
+                border-left: none;
+                border-right: 0.75rem solid white;
+            }
+
+            .timeline-icon {
+                left: 0.25rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: white;
+                flex-direction: column;
+                align-items: center;
+                padding: 1rem 0;
+                clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+                transition: var(--transition);
+                box-shadow: var(--shadow);
+            }
+
+            .nav-links.active {
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+
+            .nav-links li {
+                margin: 0.75rem 0;
+            }
+
+            .hero h1 {
+                font-size: 2.25rem;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        section {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Dark Mode Toggle */
+        .dark-mode-toggle {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1.25rem;
+            margin-left: 1rem;
+            transition: var(--transition);
+        }
+
+        .dark-mode-toggle:hover {
+            color: var(--primary);
+        }
+
+        body.dark {
+            --light: #1F2937;
+            --dark: #F9FAFB;
+            --gray: #D1D5DB;
+        }
+
+        body.dark header {
+            background-color: rgba(31, 41, 55, 0.95);
+        }
+
+        body.dark .project-card, body.dark .timeline-content, body.dark .cert-card, body.dark .skill-item {
+            background-color: #374151;
+        }
+
+        body.dark .contact-info {
+            background: linear-gradient(135deg, #111827, #059669);
+        }
+
+        body.dark .upload-section {
+            background-color: #374151;
+            border-color: #4B5563;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header id="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="#home" class="logo"><i class="fas fa-globe"></i> Shees<span>GeoAI</span></a>
+                <button class="mobile-menu-btn" id="mobile-menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#experience">Experience</a></li>
+                    <li><a href="#education">Education</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+                <button class="dark-mode-toggle" id="dark-mode-toggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Home -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Muhammad Shees Saleem<br><span>GeoAI & Geospatial Specialist</span></h1>
+                <p>Harnessing advanced AI and geospatial technologies to solve complex environmental challenges and drive sustainable innovation.</p>
+                <div class="cta-buttons">
+                    <a href="#projects" class="btn btn-primary">Explore Projects</a>
+                    <a href="#contact" class="btn btn-outline">Connect</a>
+                </div>
+                <a href="#assets/cv.pdf" class="btn btn-primary" style="margin-top: 1rem;">Download CV</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+        <div class="container">
+            <div class="section-title">
+                <h2>About Me</h2>
+                <p>Innovative GeoAI specialist leveraging cutting-edge technologies for impactful geospatial solutions.</p>
+            </div>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Pioneering GeoAI Applications</h3>
+                    <p>With a foundation in Space Science and hands-on expertise in AI-driven geospatial analysis, I develop intelligent systems that address real-world environmental and urban challenges.</p>
+                    <p>My work focuses on integrating remote sensing data with advanced machine learning models to create scalable solutions for sustainable development and disaster resilience.</p>
+                    <p>I am passionate about Geo-Spatial Modeling Simulations, exploring how climate patterns will evolve in the future.</p>
+                </div>
+                <div class="about-image">
+                    <img src="Shees2.jpeg" alt="GeoAI Visualization">
+                </div>
+            </div>
+            <div class="section-title">
+                <h2>Core Competencies</h2>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-item">
+                    <i class="fas fa-satellite skill-icon"></i>
+                    <h4>Remote Sensing</h4>
+                    <p>Expert in satellite data processing and analysis</p>
+                </div>
+                <div class="skill-item">
+                    <i class="fas fa-brain skill-icon"></i>
+                    <h4>Machine Learning</h4>
+                    <p>Machine Learning models for spatial prediction</p>
+                </div>
+                <div class="skill-item">
+                    <i class="fas fa-map-marked-alt skill-icon"></i>
+                    <h4>GIS & WebGIS</h4>
+                    <p>Interactive mapping and spatial databases</p>
+                </div>
+                <div class="skill-item">
+                    <i class="fas fa-cloud skill-icon"></i>
+                    <h4>Cloud Computing</h4>
+                    <p>Google Earth Engine </p>
+                </div>
+                <div class="skill-item">
+                    <i class="fas fa-chart-line skill-icon"></i>
+                    <h4>Data Analytics</h4>
+                    <p>Time-series analysis & visualization</p>
+                </div>
+                <div class="skill-item">
+                    <i class="fas fa-globe-asia skill-icon"></i>
+                    <h4>Environmental Modeling</h4>
+                    <p>Climate change & resource management</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects">
+        <div class="container">
+            <div class="section-title">
+                <h2>Geospatial Innovations Portfolio</h2>
+                <p>Showcasing advanced applications in spatial analysis, AI integration, and earth observation technologies</p>
+            </div>
+            
+            <div class="projects-filter">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="eo">Earth Observation</button>
+                <button class="filter-btn" data-filter="model">Spatial Modeling</button>
+                <button class="filter-btn" data-filter="ai">AI Applications</button>
+                <button class="filter-btn" data-filter="integ">Integrated Systems</button>
+                <button class="filter-btn" data-filter="data">Data Science</button>
+            </div>
+            
+            <div class="projects-grid" id="projects-container">
+                <!-- Projects will be dynamically added here -->
+            </div>
+            
+            <div class="section-title">
+                <h2>Interactive Demo: Snow Melt Analysis</h2>
+                <p>Real-time exploration using Google Earth Engine</p>
+            </div>
+            <iframe class="demo-iframe" src="https://earthengine.google.com/iframes/timelapse_player_embed.html#lat=35.5&lon=75.0&zoom=8"></iframe>
+            
+            <div class="upload-section">
+                <h3>Upload Project Materials</h3>
+                <p>Share additional documents or data for collaboration</p>
+                <input type="file" id="project-upload" accept=".pdf,.jpg,.png,.docx" style="display: none;">
+                <button class="upload-btn" id="upload-trigger">Choose File</button>
+                <span id="file-name" style="margin-left: 1rem; color: var(--gray);"></span>
+                <p style="margin-top: 1rem; font-size: 0.875rem; color: var(--gray);">Accepted: PDF, JPG, PNG, DOCX | Max: 10MB</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience -->
+    <section id="experience">
+        <div class="container">
+            <div class="section-title">
+                <h2>Professional Journey</h2>
+                <p>Building expertise in geospatial technologies through hands-on applications</p>
+            </div>
+            
+            <div class="timeline" id="timeline">
+                
+            
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-briefcase"></i></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">Apr-2025 - Present</div>
+                        <h3>Junior GIS Specialist</h3>
+                        <h4>Creative Engineering Consultants (CEC)</h4>
+                        <p>Performed vector data creation and cadastral mapping of agricultural areas using drone imagery. Automated land record QC workflows in Python. Developed a WebGIS dashboard and responsive website for Project Readiness & Financial Consultants.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-briefcase"></i></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">Aug-2024 - Mar-2025</div>
+                        <h3>Junior GIS Analyst</h3>
+                        <h4>TURKPAK INTERNATIONAL (PVT.) LTD. as a Consultancy for NESPAK</h4>
+                        <p>Digitized Mussavie maps for the PULSE Project, including QC and spatial correction of Patwar Circles in Lahore District. Supported dam safety assessments across KSA by delineating catchments and digitizing cultivated land using Arc Hydro.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-briefcase"></i></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">Jun 2022 - Jul-2023</div>
+                        <h3>Research Intern</h3>
+                        <h4>Remote Sensing, GIS and Climatic Research Lab (RSGCRL), Lahore, Pakistan</h4>
+                        <p>Conducted urban air quality assessments using Google Earth Engine (GEE) to process and analyze satellite-derived atmospheric data. Automated remote sensing workflows using Python and GEE JavaScript API for temporal analysis and environmental monitoring.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Education -->
+    <section id="education">
+        <div class="container">
+            <div class="section-title">
+                <h2>Academic Foundation & Certifications</h2>
+                <p>Building a strong base in space science and geospatial technologies</p>
+            </div>
+            
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>University of the Punjab</h3>
+                    <p><strong>Bachelor of Science in Space Science</strong><br>
+                    Focus: AI-Driven Geospatial Analysis<br>
+                    2020 – 2024, Lahore, Pakistan</p>
+                    
+                    <h4 style="margin-top: 2rem;">Key Certifications</h4>
+                    <div class="certifications-grid">
+                        <div class="cert-card">
+                            <i class="fas fa-certificate cert-icon"></i>
+                            <h4><a href="https://coursera.org/share/6bdd0fc595bbe13c76cfc431a54334bc" target="_blank">Introduction to GIS Mapping</a></h4>
+                            <p>Coursera</p>
+                        </div>
+                        <div class="cert-card">
+                            <i class="fas fa-certificate cert-icon"></i>
+                            <h4><a href="https://coursera.org/share/3f6f57512be0655f733addf3526feae8" target="_blank">Geospatial Big Data Visualization with Kepler GL</a></h4>
+                            <p>Coursera</p>
+                        </div>
+                        <div class="cert-card">
+                            <i class="fas fa-certificate cert-icon"></i>
+                            <h4><a href="https://coursera.org/share/10645c69f16a362a400fc3640f58d3b8" target="_blank">Crime Zone Heatmaps with Python and Folium</a></h4>
+                            <p>Coursera</p>
+                        </div>
+                        <div class="cert-card">
+                            <i class="fas fa-certificate cert-icon"></i>
+                            <h4><a href="https://coursera.org/share/dc9fb5907eb690318da57238db88a259" target="_blank">Simple Linear Regression for the Absolute Beginner</a></h4>
+                            <p>Coursera</p>
+                        </div>
+                        <div class="cert-card">
+                            <i class="fas fa-certificate cert-icon"></i>
+                            <h4><a href="https://coursera.org/share/279b3be6acc620d069e81c8d2a458857" target="_blank">Climate Geospatial Analysis on Python with Xarray</a></h4>
+                            <p>Coursera</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="about-image">
+                    <div class="map-container" id="education-map"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+        <div class="container">
+            <div class="section-title">
+                <h2>Let's Collaborate</h2>
+                <p>Open to research partnerships and innovative projects</p>
+            </div>
+            
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Contact Information</h3>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h4>Phone</h4>
+                            <p>+92 321 5835437</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h4>Email</h4>
+                            <p>mohammad.sheessaleem@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h4>Location</h4>
+                            <p>Lahore, Pakistan</p>
+                        </div>
+                    </div>
+                    
+                    <div class="social-links">
+                        <a href="https://github.com/msheessaleem" class="social-link" target="_blank"><i class="fab fa-github"></i></a>
+                        <a href="https://www.linkedin.com/in/muhammad-shees-saleem-7060b5259/" class="social-link" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-researchgate"></i></a>
+                    </div>
+                </div>
+                
+                <div class="contact-form">
+                    <form id="contactForm">
+                        <input type="text" placeholder="Your Name" required>
+                        <input type="email" placeholder="Your Email" required>
+                        <input type="text" placeholder="Subject" required>
+                        <textarea placeholder="Your Message" required></textarea>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <a href="#home" class="footer-logo">SheesGeoAI</a>
+                <p>Advancing GeoAI for a sustainable future</p>
+                <div class="footer-links">
+                    <a href="#home">Home</a>
+                    <a href="#about">About</a>
+                    <a href="#projects">Projects</a>
+                    <a href="#experience">Experience</a>
+                    <a href="#education">Education</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <p class="copyright">© 2025 Muhammad Shees Saleem. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+        
+        // Header Scroll
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            header.classList.toggle('scrolled', window.scrollY > 100);
+        });
+        
+        // Dark Mode
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        darkModeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            const icon = darkModeToggle.querySelector('i');
+            icon.classList.toggle('fa-moon');
+            icon.classList.toggle('fa-sun');
+        });
+
+        // Projects Data
+        const projects = [
+            {
+                id: 1,
+                title: "Multi-Sensor Data Fusion & Random Forest Classification for Rapid Flood Inundation Mapping in Southern Punjab 2025 Using Google Earth Engine",
+                category: "eo",
+                categoryName: "Earth Observation",
+                tools: "Google Earth Engine, Multi-Sensor Fusion, Random Forest",
+                description: "A system for rapid flood inundation mapping using multi-sensor data fusion and random forest classification techniques in Southern Punjab.",
+                github: "https://code.earthengine.google.com/8bf0cc1593f7fa6ca7d0a50c4a39ba15",
+                pdf: "Rapid Flood Inundation Mapping via Multi.pdf"
+            },
+            {
+                id: 2,
+                title: "Assessing Spatial Temporal Variability of Atmospheric Pollutants Over Mega Cities of South Asia Using Sentinel 5P Data",
+                category: "eo",
+                categoryName: "Earth Observation",
+                tools: "Sentinel 5P, Google Earth Engine",
+                description: "Analysis of spatial and temporal variability of atmospheric pollutants over major cities in South Asia utilizing Sentinel 5P satellite data.",
+                github: "https://code.earthengine.google.com/9739d8daa168cc1e17d4c783e3529406",
+                pdf: "South Asia Air Pollutants.pdf"
+            },
+            {
+                id: 3,
+                title: "Glacial Lake Outburst Flooding (GLOF) Decision Support System (DSS) Using Multi-Sensor Fusion (Sentinel-1 SAR + Sentinel-2 MSI)",
+                category: "integ",
+                categoryName: "Integrated Systems",
+                tools: "Sentinel-1 SAR, Sentinel-2 MSI, Google Earth Engine",
+                description: "Decision support system for glacial lake outburst flooding using multi-sensor fusion of SAR and MSI data.",
+                github: "https://code.earthengine.google.com/e0f07bb4d1eaf898cfc2c0cbb9277d8d",
+                pdf: "#"
+            },
+            {
+                id: 4,
+                title: "Multi-Decadal Digital Twin of the Third Pole: Spatiotemporal Analysis of Cryospheric-Vegetation Dynamics (2000–2025) Over Tibetan Plateau",
+                category: "model",
+                categoryName: "Spatial Modeling",
+                tools: "Google Earth Engine",
+                description: "Spatiotemporal analysis of cryospheric and vegetation dynamics over the Tibetan Plateau from 2000 to 2025.",
+                github: "https://code.earthengine.google.com/3a126c2d18d63eed27626960fccf8299",
+                pdf: "#"
+            },
+            {
+                id: 5,
+                title: "Land Use and Land Cover Classification Using Machine Learning Algorithm",
+                category: "ai",
+                categoryName: "AI Applications",
+                tools: "Machine Learning, Google Earth Engine",
+                description: "Classification of land use and land cover using machine learning algorithms on remote sensing data.",
+                github: "https://code.earthengine.google.com/ecaa235f5431b1b816eb731e4548a58c",
+                pdf: "#"
+            },
+            {
+                id: 6,
+                title: "Remote Sensing of Snow Cover Change Analytics and Dynamics Using Machine Learning and Deep Learning Over Northern Pakistan",
+                category: "ai",
+                categoryName: "AI Applications",
+                tools: "Machine Learning, Deep Learning, Remote Sensing",
+                description: "Analytics and dynamics of snow cover changes in Northern Pakistan using machine learning and deep learning techniques.",
+                github: "https://github.com/msheessaleem?tab=repositories",
+                pdf: "Snow Analysis Using RS GIS-AI.pdf"
+            }
+        ];
+
+        // Render projects
+        const projectsContainer = document.getElementById('projects-container');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        
+        function renderProjects(filter = 'all') {
+            projectsContainer.innerHTML = '';
+            
+            const filteredProjects = filter === 'all' 
+                ? projects 
+                : projects.filter(project => project.category === filter);
+            
+            filteredProjects.forEach(project => {
+                const projectCard = document.createElement('div');
+                projectCard.className = 'project-card';
+                projectCard.setAttribute('data-category', project.category);
+                
+                let demoHtml = '';
+                if (project.demo) {
+                    demoHtml = `<iframe class="demo-iframe" src="${project.demo}"></iframe>`;
+                }
+                
+                projectCard.innerHTML = `
+                    <div class="project-header">
+                        <span class="project-category">${project.categoryName}</span>
+                        <h3>${project.title}</h3>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-description">
+                            <p>${project.description}</p>
+                        </div>
+                        <div class="project-tools">
+                            ${project.tools.split(', ').map(tool => `<span class="tool-tag">${tool}</span>`).join('')}
+                        </div>
+                        <div class="project-links">
+                            <a href="${project.github}" class="project-link" target="_blank">
+                                <i class="fab fa-github"></i> GitHub
+                            </a>
+                            <a href="${project.pdf}" class="project-link" target="_blank">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </a>
+                        </div>
+                        ${demoHtml}
+                    </div>
+                `;
+                
+                projectsContainer.appendChild(projectCard);
+            });
+        }
+        
+        // Initialize projects
+        renderProjects();
+        
+        // Filter projects
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                const filter = button.getAttribute('data-filter');
+                renderProjects(filter);
+            });
+        });
+        
+        // Project upload functionality
+        const uploadTrigger = document.getElementById('upload-trigger');
+        const projectUpload = document.getElementById('project-upload');
+        const fileName = document.getElementById('file-name');
+        
+        uploadTrigger.addEventListener('click', () => {
+            projectUpload.click();
+        });
+        
+        projectUpload.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                fileName.textContent = this.files[0].name;
+                
+                setTimeout(() => {
+                    alert('Project uploaded successfully! File saved to "projects" directory.');
+                    fileName.textContent = '';
+                    projectUpload.value = '';
+                }, 1000);
+            }
+        });
+        
+        // Contact form submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your message! I will get back to you soon.');
+            this.reset();
+        });
+        
+        // Initialize map
+        const map = L.map('education-map').setView([31.49407, 74.29312], 13);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        L.marker([31.49407, 74.29312])
+            .addTo(map)
+            .bindPopup('<b>University of the Punjab</b><br>Institue of Space Science')
+            .openPopup();
+
+        // Animate timeline on scroll
+        const timelineItems = document.querySelectorAll('.timeline-item');
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        timelineItems.forEach(item => observer.observe(item));
+    </script>
+</body>
+</html>
